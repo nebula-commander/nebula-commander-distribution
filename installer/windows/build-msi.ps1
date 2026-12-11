@@ -8,7 +8,13 @@
 
 param(
     [Parameter(Mandatory = $true)][ValidateSet("service", "app", "combined")][string]$Target,
-    [string]$Version = "0.0.0"
+    [string]$Version = "0.0.0",
+    # Service MSI: the control API it serves (ncclient.core.service_api API_VERSION / MIN_APP_API_VERSION).
+    [string]$ApiVersion = "2",
+    [string]$MinAppApiVersion = "1",
+    # App MSI: the API it was written for and the oldest service API it needs (app-compat.json).
+    [string]$AppApiVersion = "2",
+    [string]$RequiresServiceApi = "2"
 )
 
 $ErrorActionPreference = "Stop"
@@ -28,6 +34,6 @@ foreach ($exe in $plan.Exes) {
     }
 }
 
-& wix build $plan.Source -ext WixToolset.Util.wixext -ext WixToolset.UI.wixext -o $plan.Out -d "Version=$Version" -arch x64
+& wix build $plan.Source -ext WixToolset.Util.wixext -ext WixToolset.UI.wixext -o $plan.Out -d "Version=$Version" -d "ApiVersion=$ApiVersion" -d "MinAppApiVersion=$MinAppApiVersion" -d "AppApiVersion=$AppApiVersion" -d "RequiresServiceApi=$RequiresServiceApi" -arch x64
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Write-Host "Built $($plan.Out)"

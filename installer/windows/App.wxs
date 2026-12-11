@@ -5,6 +5,12 @@
   <?ifndef Version?>
   <?define Version = "0.0.0" ?>
   <?endif?>
+  <?ifndef AppApiVersion?>
+  <?define AppApiVersion = "2" ?>
+  <?endif?>
+  <?ifndef RequiresServiceApi?>
+  <?define RequiresServiceApi = "2" ?>
+  <?endif?>
   <Package Name="Nebula Commander App"
            Manufacturer="NixRTR"
            Version="$(var.Version)"
@@ -65,6 +71,13 @@
                     Directory="ProgramMenuDir"
                     WorkingDirectory="INSTALLDIR" />
         </File>
+      </Component>
+      <!-- Read by the service's updater (ncclient/windows/msi_products.py) to keep the
+           service and app compatible, and by the setup bootstrapper. -->
+      <Component Id="AppCompatRegistry" Guid="*">
+        <RegistryValue Root="HKLM" Key="Software\NebulaCommander\App" Name="AppVersion" Type="string" Value="$(var.Version)" KeyPath="yes" />
+        <RegistryValue Root="HKLM" Key="Software\NebulaCommander\App" Name="AppApiVersion" Type="integer" Value="$(var.AppApiVersion)" />
+        <RegistryValue Root="HKLM" Key="Software\NebulaCommander\App" Name="RequiresServiceApi" Type="integer" Value="$(var.RequiresServiceApi)" />
       </Component>
     </ComponentGroup>
 

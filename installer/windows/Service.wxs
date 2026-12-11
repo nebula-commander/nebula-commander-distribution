@@ -5,6 +5,12 @@
   <?ifndef Version?>
   <?define Version = "0.0.0" ?>
   <?endif?>
+  <?ifndef ApiVersion?>
+  <?define ApiVersion = "2" ?>
+  <?endif?>
+  <?ifndef MinAppApiVersion?>
+  <?define MinAppApiVersion = "1" ?>
+  <?endif?>
   <Package Name="Nebula Commander Service"
            Manufacturer="NixRTR"
            Version="$(var.Version)"
@@ -112,6 +118,10 @@
                         Type="integer"
                         Value="1"
                         KeyPath="yes" />
+        <!-- What installed-app checks and the updater read (HKLM\Software\NebulaCommander\Service). -->
+        <RegistryValue Root="HKLM" Key="Software\NebulaCommander\Service" Name="ServiceVersion" Type="string" Value="$(var.Version)" />
+        <RegistryValue Root="HKLM" Key="Software\NebulaCommander\Service" Name="ApiVersion" Type="integer" Value="$(var.ApiVersion)" />
+        <RegistryValue Root="HKLM" Key="Software\NebulaCommander\Service" Name="MinAppApiVersion" Type="integer" Value="$(var.MinAppApiVersion)" />
       </Component>
     </DirectoryRef>
 

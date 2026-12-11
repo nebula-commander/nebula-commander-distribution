@@ -45,7 +45,29 @@ def _git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=REPO_ROOT, check=True, capture_output=True, text=True).stdout.strip()  # nosec B603 B607
 
 
-def build_manifest(tag: str, sums: "dict[str, str]", released: str, git_commit: str, commit_time: int) -> dict:
+HISTORY_LENGTH = 4  # older releases of each component kept in the manifest
+
+
+def assemble_components(releases: "dict[str, list[dict]]", history_length: int = HISTORY_LENGTH) -> dict:
+    """Manifest "components" from per-component release lists (newest first or not).
+
+    Each release: {version, assets: {key: {url, sha256}}, ...component fields} where the
+    component fields are service: api_version, min_app_api_version; app: app_api_version,
+    requires_service_api. The newest release becomes the entry, the next ones its history.
+    """
+    out = {}
+    for name, items in releases.items():
+        ordered = sorted(items, key=lambda r: tuple(int(x) for x in r["version"].split(".")), reverse=True)
+        if not ordered:
+            continue
+        entry = dict(ordered[0])
+        entry["history"] = [dict(r) for r in ordered[1:1 + history_length]]
+        out[name] = entry
+    return out
+
+
+def build_manifest(tag: str, sums: "dict[str, str]", released: str, git_commit: str, commit_time: int,
+                   components: "dict | None" = None) -> dict:
     version = tag[1:] if tag.startswith("v") else tag
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
         raise SystemExit(f"{tag} is not a stable release tag")
@@ -55,7 +77,7 @@ def build_manifest(tag: str, sums: "dict[str, str]", released: str, git_commit: 
             assets[key] = {"url": f"{RELEASES}/{tag}/{name}", "sha256": sums[name]}
         else:
             print(f"warning: {name} not in SHA256SUMS - no {key} update in this manifest", file=sys.stderr)
-    return {
+    manifest = {
         "schema": 1,
         "version": version,
         "tag": tag,
@@ -64,6 +86,10 @@ def build_manifest(tag: str, sums: "dict[str, str]", released: str, git_commit: 
         "released": released,
         "assets": assets,
     }
+    if components:
+        # Old clients ignore this key; new ones update the service and app separately.
+        manifest["components"] = components
+    return manifest
 
 
 def sign(body: bytes, private_pem: bytes) -> bytes:
@@ -78,8 +104,9 @@ def sign(body: bytes, private_pem: bytes) -> bytes:
 
 def verify_with_client_keys(body: bytes, sig: bytes) -> None:
     sys.path.insert(0, str(REPO_ROOT))
-    from client.update_keys import PUBLIC_KEYS
-    from client.updates import UpdateError, verify_manifest
+    # needs ncclient importable (pip install the nebula-commander-service checkout)
+    from ncclient.core.update_keys import PUBLIC_KEYS
+    from ncclient.core.updates import UpdateError, verify_manifest
 
     try:
         verify_manifest(body, sig, [base64.b64decode(k) for k in PUBLIC_KEYS])
@@ -109,6 +136,7 @@ def main() -> int:
     ap.add_argument("--sums", help="the release's SHA256SUMS.txt")
     ap.add_argument("--released", help="the release's publish time (ISO 8601)")
     ap.add_argument("--output", help="directory for latest.json and latest.json.sig")
+    ap.add_argument("--components", help="JSON file: {\"service\": [release, ...], \"app\": [release, ...]}, see assemble_components")
     args = ap.parse_args()
     if args.generate_key:
         generate_key()
@@ -121,7 +149,10 @@ def main() -> int:
         raise SystemExit("UPDATE_SIGNING_KEY is not set")
     commit = _git("rev-list", "-n", "1", args.tag)
     commit_time = int(_git("log", "-1", "--format=%ct", commit))
-    manifest = build_manifest(args.tag, parse_sums(Path(args.sums).read_text()), args.released, commit, commit_time)
+    components = None
+    if args.components:
+        components = assemble_components(json.loads(Path(args.components).read_text()))
+    manifest = build_manifest(args.tag, parse_sums(Path(args.sums).read_text()), args.released, commit, commit_time, components)
     body = (json.dumps(manifest, indent=2) + "\n").encode()
     sig = sign(body, private_pem)
     verify_with_client_keys(body, sig)
