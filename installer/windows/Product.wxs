@@ -49,7 +49,7 @@
          and Nebula's own config.yaml (which holds the node's private key)/
          dns-client.json/nebula.log). SYSTEM/Administrators-only: the app reads and
          changes it exclusively through the service's named pipe. See
-         client/windows/shared_paths.py and harden.py. -->
+         ncclient/windows/shared_paths.py and harden.py. -->
     <StandardDirectory Id="CommonAppDataFolder">
       <Directory Id="SHAREDDATADIR" Name="nebula-commander" />
     </StandardDirectory>
@@ -78,11 +78,11 @@
                     WorkingDirectory="INSTALLDIR" />
         </File>
       </Component>
-      <!-- The windowed WinUI 3 app (client/windows-app/) - side-tab Status/
+      <!-- The windowed WinUI 3 app (nebula-commander-app-windows/) - side-tab Status/
            Enrollment/Settings UI, minimizes to tray on close. Self-contained
            single-file publish, so just one file to ship, same as the exes
            above. Talks to NcclientServiceExe only over the named pipe
-           NcclientServiceExe exposes (client/windows/pipe_server.py); changes
+           NcclientServiceExe exposes (ncclient/windows/pipe_server.py); changes
            require running it as administrator. -->
       <Component Id="NebulaCommanderAppExe" Guid="02804C73-586C-4ACC-BF1B-7235A2CF233C">
         <File Id="NebulaCommanderAppExe"
@@ -124,7 +124,7 @@
          not inherited. Versions before this granted Users full control here, which
          let any local user replace the nebula.exe the LocalSystem service runs and
          read the node's private key; the service itself re-applies this ACL to the
-         whole tree on every start (client/windows/harden.py), which is what fixes
+         whole tree on every start (ncclient/windows/harden.py), which is what fixes
          upgraded installs regardless of how MSI propagates this one. -->
     <DirectoryRef Id="SHAREDDATADIR">
       <Component Id="SharedDataFolderPermissions" Guid="F5A6B7C8-D9E0-4F1A-2B3C-4D5E6F7A8B9C">

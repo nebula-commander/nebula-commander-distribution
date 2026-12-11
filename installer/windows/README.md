@@ -19,11 +19,11 @@ Start Menu shortcuts.
 ## Building locally
 
 1. Copy or build the exes into `installer/windows/redist/`:
-   - `ncclient.exe` (from `client/binaries/dist/ncclient.exe` after PyInstaller build)
-   - `ncclient-service.exe` (from `client/windows/dist/` after
-     `python client/windows/build.py`)
-   - `NebulaCommanderApp.exe` (from `client/windows-app/bin/Release/net10.0-windows*/win-x64/publish/NebulaCommanderApp.exe`
-     after `dotnet publish -c Release -r win-x64` from `client/windows-app/`)
+   - `ncclient.exe` (from `build/binaries/dist/ncclient.exe` in nebula-commander-service after PyInstaller build)
+   - `ncclient-service.exe` (from `build/windows/dist/` in nebula-commander-service after
+     `python build/windows/build.py`)
+   - `NebulaCommanderApp.exe` (from `nebula-commander-app-windows/bin/Release/net10.0-windows*/win-x64/publish/NebulaCommanderApp.exe`
+     after `dotnet publish -c Release -r win-x64` from the nebula-commander-app-windows repo)
 2. If you installed WiX 5 via `dotnet tool install -g wix --version 5.0.2`, add the Util extension once (use version 5.0.0 so it matches WiX 5; the default pulls 7.x which is incompatible):
    ```powershell
    wix extension add -g WixToolset.Util.wixext/5.0.0
@@ -51,7 +51,7 @@ Output: `NebulaCommander-windows-amd64.msi`.
   **SYSTEM/Administrators-only**, with a protected DACL so nothing is inherited
   from `%ProgramData%`. The app never touches this folder; it goes through the
   service's named pipe. The service also re-applies this ACL to the whole tree
-  on every start (`client/windows/harden.py`), which is what secures installs
+  on every start (`ncclient/windows/harden.py`), which is what secures installs
   upgraded from versions that granted local `Users` full control here.
 - Sets the service's ACL (deferred `sc sdset` custom action) so
   `Authenticated Users` can only **query** it (status/PID). Start/Stop/Restart
@@ -68,4 +68,4 @@ Output: `NebulaCommander-windows-amd64.msi`.
 
 ## CI
 
-The GitHub Actions workflow builds the MSI after building the Windows ncclient, service, and windowed-app exes, then uploads `NebulaCommander-windows-amd64.msi` to the release. See `.github/workflows/build-ncclient-binaries.yml`.
+The GitHub Actions workflow builds the MSI after building the Windows ncclient, service, and windowed-app exes, then uploads `NebulaCommander-windows-amd64.msi` to the release. In this repo the MSI build is not wired into CI yet (see README).

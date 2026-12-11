@@ -1,9 +1,9 @@
 # Update manifest signing key
 
-Automatic client updates (`client/updates.py`) only trust
+Automatic client updates (`ncclient/core/updates.py (nebula-commander-service)`) only trust
 `https://pkgs.nebulacommander.com/updates/latest.json` when its detached signature
 (`latest.json.sig`) verifies against one of the Ed25519 public keys built into the
-client (`client/update_keys.py`). CI signs the manifest in
+client (`ncclient/core/update_keys.py`). CI signs the manifest in
 `.github/workflows/publish-package-repo.yml` with the `UPDATE_SIGNING_KEY` secret.
 
 ## One-time setup
@@ -20,7 +20,7 @@ client (`client/update_keys.py`). CI signs the manifest in
    sed -n '/BEGIN/,/END/p' update-key.txt | gh secret set UPDATE_SIGNING_KEY
    ```
 
-3. Add the public key (the last line) to `PUBLIC_KEYS` in `client/update_keys.py` and
+3. Add the public key (the last line) to `PUBLIC_KEYS` in `ncclient/core/update_keys.py` and
    commit it. Releases built from then on trust it.
 
 4. Delete `update-key.txt` (keep an offline backup of the private key if you want one;

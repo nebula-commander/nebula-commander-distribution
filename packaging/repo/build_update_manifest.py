@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Build and sign the client auto-update manifest (client/updates.py), served next to
+Build and sign the client auto-update manifest (ncclient/core/updates.py (nebula-commander-service)), served next to
 the package repo at https://pkgs.nebulacommander.com/updates/latest.json(.sig).
 
   # CI (publish-package-repo.yml), signing key in $UPDATE_SIGNING_KEY (PEM):
@@ -12,7 +12,7 @@ the package repo at https://pkgs.nebulacommander.com/updates/latest.json(.sig).
 
 The signature is base64 of a raw Ed25519 signature over latest.json's exact bytes.
 Before writing anything, the result is verified against the public keys the client
-ships with (client/update_keys.py), so a key mismatch fails the build here instead
+ships with (ncclient/core/update_keys.py), so a key mismatch fails the build here instead
 of every client refusing the manifest later.
 """
 from __future__ import annotations
@@ -84,7 +84,7 @@ def verify_with_client_keys(body: bytes, sig: bytes) -> None:
     try:
         verify_manifest(body, sig, [base64.b64decode(k) for k in PUBLIC_KEYS])
     except UpdateError as e:
-        raise SystemExit(f"The signed manifest doesn't verify with client/update_keys.py: {e}")
+        raise SystemExit(f"The signed manifest doesn't verify with ncclient/core/update_keys.py: {e}")
 
 
 def generate_key() -> None:
@@ -98,7 +98,7 @@ def generate_key() -> None:
     pub = base64.b64encode(key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)).decode()
     print("# Private key: store as the UPDATE_SIGNING_KEY repository secret, then delete this output.")
     print(pem)
-    print("# Public key: add to PUBLIC_KEYS in client/update_keys.py")
+    print("# Public key: add to PUBLIC_KEYS in ncclient/core/update_keys.py")
     print(pub)
 
 
