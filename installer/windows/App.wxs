@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+  <?ifndef Version?>
+  <?define Version = "0.0.0" ?>
+  <?endif?>
+  <Package Name="Nebula Commander App"
+           Manufacturer="NixRTR"
+           Version="$(var.Version)"
+           UpgradeCode="8F2B5E7A-1C4D-4A96-B3E0-9D7A6C5F2E84"
+           Language="1033"
+           Codepage="1252"
+           InstallerVersion="500"
+           Compressed="yes"
+           Scope="perMachine">
+    <SummaryInformation Codepage="1252" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of the Nebula Commander app is already installed." />
+    <Media Id="1" Cabinet="NebulaCommanderApp.cab" EmbedCab="yes" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/nebula-commander/nebula-commander-app-windows" />
+    <Property Id="ARPPRODUCTICON" Value="AppExeIcon" />
+    <Icon Id="AppExeIcon" SourceFile="redist\NebulaCommanderApp.exe" />
+
+    <!-- Launch the windowed app from the finish dialog's optional checkbox -
+         it's the only GUI client now. -->
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch Nebula Commander now" />
+    <Property Id="WixShellExecTarget" Value="[#NebulaCommanderAppExe]" />
+    <CustomAction Id="LaunchApplication" DllEntry="WixShellExec" Impersonate="yes" BinaryRef="Wix4UtilCA_X86" />
+
+    <!-- WixUI_Minimal shows a license page by default; without this it falls back to
+         WiX's own placeholder sample text instead of the actual GPLv3 license. -->
+    <WixVariable Id="WixUILicenseRtf" Value="License.rtf" />
+
+    <ui:WixUI Id="WixUI_Minimal" />
+    <UI>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchApplication" Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT AND NOT Installed" />
+    </UI>
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLDIR" Name="Nebula Commander" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ProgramMenuDir" Name="Nebula Commander" />
+    </StandardDirectory>
+
+    <Feature Id="MainFeature" Title="Nebula Commander" Level="1" ConfigurableDirectory="INSTALLDIR">
+      <ComponentGroupRef Id="MainComponents" />
+    </Feature>
+
+    <ComponentGroup Id="MainComponents" Directory="INSTALLDIR">
+      <!-- The windowed WinUI 3 app (nebula-commander-app-windows/) - side-tab Status/
+           Enrollment/Settings UI, minimizes to tray on close. Self-contained
+           single-file publish, so just one file to ship. Talks to the
+           service (Service.wxs) only over its named pipe
+           (ncclient/windows/pipe_server.py); changes require running it as
+           administrator. -->
+      <Component Id="NebulaCommanderAppExe" Guid="*">
+        <File Id="NebulaCommanderAppExe"
+              Source="redist\NebulaCommanderApp.exe"
+              KeyPath="yes">
+          <Shortcut Id="AppStartMenuShortcut"
+                    Name="Nebula Commander"
+                    Description="Nebula Commander"
+                    Directory="ProgramMenuDir"
+                    WorkingDirectory="INSTALLDIR" />
+        </File>
+      </Component>
+    </ComponentGroup>
+
+  </Package>
+</Wix>

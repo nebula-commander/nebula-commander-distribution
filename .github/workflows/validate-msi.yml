@@ -1,0 +1,38 @@
+name: Validate MSI sources
+
+# Compiles the service, app and combined MSIs with stand-in exes, to catch WiX errors.
+# Builds nothing releasable.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'installer/windows/**'
+      - '.github/workflows/validate-msi.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  wix:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install WiX 5
+        run: |
+          dotnet tool install --global wix --version 5.*
+          wix extension add -g WixToolset.Util.wixext/5.*
+          wix extension add -g WixToolset.UI.wixext/5.*
+      - name: Stand-in exes
+        shell: pwsh
+        working-directory: installer/windows
+        run: |
+          New-Item -ItemType Directory -Force redist | Out-Null
+          foreach ($n in "ncclient.exe", "ncclient-service.exe", "NebulaCommanderApp.exe") {
+            Copy-Item "$env:WINDIR\System32\whoami.exe" "redist\$n"
+          }
+      - name: Build each MSI
+        shell: pwsh
+        working-directory: installer/windows
+        run: |
+          foreach ($t in "service", "app", "combined") { ./build-msi.ps1 -Target $t -Version "0.0.1"; if ($LASTEXITCODE) { exit $LASTEXITCODE } }
+          Get-ChildItem *.msi | Format-Table Name, Length
