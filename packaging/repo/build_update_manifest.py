@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Build and sign the client auto-update manifest (ncclient/core/updates.py (nebula-commander-service)), served next to
+Build and sign the client auto-update manifest (ncclient/core/updates.py), served next to
 the package repo at https://pkgs.nebulacommander.com/updates/latest.json(.sig).
 
   # CI (publish-package-repo.yml), signing key in $UPDATE_SIGNING_KEY (PEM):

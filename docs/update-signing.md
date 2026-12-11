@@ -1,6 +1,6 @@
 # Update manifest signing key
 
-Automatic client updates (`ncclient/core/updates.py (nebula-commander-service)`) only trust
+Automatic client updates (`ncclient/core/updates.py`) only trust
 `https://pkgs.nebulacommander.com/updates/latest.json` when its detached signature
 (`latest.json.sig`) verifies against one of the Ed25519 public keys built into the
 client (`ncclient/core/update_keys.py`). CI signs the manifest in

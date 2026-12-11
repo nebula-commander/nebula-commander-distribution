@@ -16,7 +16,7 @@ name: Publish Package Repository
 # PACKAGE_SIGNING_KEY_PASSPHRASE.
 #
 # Also publishes the signed client auto-update manifest (updates/latest.json +
-# .sig, see ncclient/core/updates.py (nebula-commander-service)) for the newest stable release, signed with the
+# .sig, see ncclient/core/updates.py) for the newest stable release, signed with the
 # UPDATE_SIGNING_KEY secret (Ed25519, see docs/update-signing.md).
 
 on:

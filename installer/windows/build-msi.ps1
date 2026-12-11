@@ -15,7 +15,7 @@ $redist = Join-Path $ScriptDir "redist"
 foreach ($exe in @("ncclient.exe", "ncclient-service.exe", "NebulaCommanderApp.exe")) {
     $path = Join-Path $redist $exe
     if (-not (Test-Path $path)) {
-        Write-Error "Missing $path - copy ncclient/ncclient-service/NebulaCommanderApp exes into redist/ (the last one is a self-contained single-file `dotnet publish -c Release -r win-x64` from nebula-commander-app-windows/)"
+        Write-Error "Missing $path - copy ncclient/ncclient-service/NebulaCommanderApp exes into redist/ (the last one is a self-contained single-file `dotnet publish -c Release -r win-x64` from the nebula-commander-app-windows repo)"
     }
 }
 
